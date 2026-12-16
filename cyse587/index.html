@@ -1,1 +1,298 @@
-helo
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cheat Sheet: AI Agent Threats and Privacy</title>
+<style>
+  :root {
+    --ink: #1d2433;
+    --muted: #5b6475;
+    --line: #d9dee7;
+    --accent: #006633;
+    --accent-soft: #e8f2ec;
+    --gold: #b58b00;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    margin: 0;
+    padding: 28px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    background: #fff;
+  }
+  header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  section {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    break-inside: avoid;
+  }
+  section.wide { grid-column: 1 / -1; }
+  h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  h3 { margin: 10px 0 4px; font-size: 13.5px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td {
+    text-align: left;
+    vertical-align: top;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  th { background: var(--accent-soft); font-weight: 600; }
+  td.id { white-space: nowrap; font-family: Consolas, monospace; font-size: 12.5px; width: 1%; }
+  ul { margin: 4px 0; padding-left: 18px; }
+  li { margin: 2px 0; }
+  .note {
+    background: #fff8e1;
+    border-left: 4px solid var(--gold);
+    padding: 6px 10px;
+    margin-top: 8px;
+    font-size: 12.5px;
+  }
+  .pill {
+    display: inline-block;
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 1px 8px;
+    margin: 2px 3px 2px 0;
+    font-size: 12.5px;
+  }
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .cols4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .box { border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+  .box h3 { margin-top: 0; }
+  footer { margin-top: 16px; color: var(--muted); font-size: 12px; }
+  @media print {
+    body { padding: 10mm; font-size: 11.5px; }
+    .grid { gap: 10px; }
+    section { padding: 8px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cheat Sheet: AI Agent Threats and Privacy</h1>
+  <p>CYSE George Mason University. Reference material only. Use it to look things up, then apply them to the case in front of you.</p>
+</header>
+
+<div class="grid">
+
+  <!-- Vocabulary -->
+  <section>
+    <h2>Agent vocabulary</h2>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Context window</td><td>All the text the model sees at once: user request, system prompt, retrieved documents, tool results.</td></tr>
+      <tr><td>Tool call</td><td>An action the agent asks a connected system to perform, such as reading a file or sending a message.</td></tr>
+      <tr><td>MCP server</td><td>A Model Context Protocol server that exposes tools and data to an agent.</td></tr>
+      <tr><td>Credential or token</td><td>The identity and permissions a tool call runs with.</td></tr>
+      <tr><td>Conduit</td><td>A path through which data or commands cross from one zone to another.</td></tr>
+      <tr><td>System prompt</td><td>Instructions given to the model by the developer or operator.</td></tr>
+    </table>
+  </section>
+
+  <!-- Lethal trifecta -->
+  <section>
+    <h2>The lethal trifecta</h2>
+    <p>Term coined by Simon Willison for AI agents. An agent that combines all three of these capabilities can be manipulated into leaking data:</p>
+    <div class="cols3">
+      <div class="box"><h3>1. Access to private data</h3>The agent can read information that should not leave the organization.</div>
+      <div class="box"><h3>2. Exposure to untrusted content</h3>Text an attacker can control reaches the agent.</div>
+      <div class="box"><h3>3. Ability to communicate externally</h3>The agent can send data to places outside the organization.</div>
+    </div>
+  </section>
+
+  <!-- How to read catalogs -->
+  <section class="wide">
+    <h2>How to read the catalogs</h2>
+    <div class="cols3">
+      <div class="box">
+        <h3>OWASP Top 10 lists</h3>
+        Short, prioritized lists of risks. They tell you <b>what can go wrong</b> and what conditions make it possible. Each entry has a description, prevention and mitigation strategies, example scenarios, and related frameworks.
+      </div>
+      <div class="box">
+        <h3>MITRE ATLAS</h3>
+        A knowledge base of adversary behavior against AI systems, structured like ATT&amp;CK. It tells you <b>how adversaries have actually attacked</b>.<br>
+        <b>Tactic:</b> the adversary's goal, the why.<br>
+        <b>Technique:</b> how the goal is reached.<br>
+        <b>Mitigation:</b> a control that reduces a technique.<br>
+        <b>Case study:</b> a documented attack, step by step.
+      </div>
+      <div class="box">
+        <h3>Good practice</h3>
+        <ul>
+          <li>Justify a mapping with the entry's definition, not only its title.</li>
+          <li>One technique can serve more than one tactic.</li>
+          <li>ATLAS techniques carry a maturity level: Feasible, Demonstrated, or Realized.</li>
+          <li>Record the catalog release you used. IDs and content change.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- OWASP LLM -->
+  <section>
+    <h2>OWASP Top 10 for LLM Applications, 2025</h2>
+    <table>
+      <tr><th>ID</th><th>Risk</th></tr>
+      <tr><td class="id">LLM01</td><td><b>Prompt Injection.</b> Input alters the model's behavior in unintended ways. Direct: the user's own input. Indirect: external content the model reads, such as files or web pages.</td></tr>
+      <tr><td class="id">LLM02</td><td><b>Sensitive Information Disclosure.</b> The model or application reveals confidential data in its output.</td></tr>
+      <tr><td class="id">LLM03</td><td><b>Supply Chain.</b> Compromised models, datasets, plugins, or third-party components.</td></tr>
+      <tr><td class="id">LLM04</td><td><b>Data and Model Poisoning.</b> Training or fine-tuning data is manipulated to change model behavior.</td></tr>
+      <tr><td class="id">LLM05</td><td><b>Improper Output Handling.</b> Model output is passed to other systems without validation.</td></tr>
+      <tr><td class="id">LLM06</td><td><b>Excessive Agency.</b> An LLM-based system is granted more functionality, permissions, or autonomy than its task requires.</td></tr>
+      <tr><td class="id">LLM07</td><td><b>System Prompt Leakage.</b> Secrets or sensitive logic placed in the system prompt are exposed.</td></tr>
+      <tr><td class="id">LLM08</td><td><b>Vector and Embedding Weaknesses.</b> Flaws in retrieval-augmented generation stores and embeddings.</td></tr>
+      <tr><td class="id">LLM09</td><td><b>Misinformation.</b> The model produces false or misleading content that users rely on.</td></tr>
+      <tr><td class="id">LLM10</td><td><b>Unbounded Consumption.</b> Uncontrolled resource use leading to denial of service or cost abuse.</td></tr>
+    </table>
+  </section>
+
+  <!-- OWASP ASI -->
+  <section>
+    <h2>OWASP Top 10 for Agentic Applications, 2026</h2>
+    <table>
+      <tr><th>ID</th><th>Risk</th></tr>
+      <tr><td class="id">ASI01</td><td><b>Agent Goal Hijack.</b> Hidden instructions redirect the agent's goal.</td></tr>
+      <tr><td class="id">ASI02</td><td><b>Tool Misuse and Exploitation.</b> Legitimate tools are used in unsafe ways.</td></tr>
+      <tr><td class="id">ASI03</td><td><b>Identity and Privilege Abuse.</b> The agent inherits or escalates access.</td></tr>
+      <tr><td class="id">ASI04</td><td><b>Agentic Supply Chain Vulnerabilities.</b> Poisoned tools, servers, or prompts.</td></tr>
+      <tr><td class="id">ASI05</td><td><b>Unexpected Code Execution.</b> Generated code runs unsafely.</td></tr>
+      <tr><td class="id">ASI06</td><td><b>Memory and Context Poisoning.</b> The agent's stored memory or context is corrupted.</td></tr>
+      <tr><td class="id">ASI07</td><td><b>Insecure Inter-Agent Communication.</b> Messages between agents are spoofed or tampered with.</td></tr>
+      <tr><td class="id">ASI08</td><td><b>Cascading Failures.</b> One fault spreads across connected systems.</td></tr>
+      <tr><td class="id">ASI09</td><td><b>Human-Agent Trust Exploitation.</b> Users over-trust a confident agent.</td></tr>
+      <tr><td class="id">ASI10</td><td><b>Rogue Agents.</b> Agents drift from intended behavior.</td></tr>
+    </table>
+  </section>
+
+  <!-- ATLAS tactics -->
+  <section class="wide">
+    <h2>MITRE ATLAS tactics, release 2026.09</h2>
+    <span class="pill">Reconnaissance</span>
+    <span class="pill">Resource Development</span>
+    <span class="pill">Initial Access</span>
+    <span class="pill">AI Model Access</span>
+    <span class="pill">Execution</span>
+    <span class="pill">Persistence</span>
+    <span class="pill">Privilege Escalation</span>
+    <span class="pill">Defense Evasion</span>
+    <span class="pill">Credential Access</span>
+    <span class="pill">Discovery</span>
+    <span class="pill">Lateral Movement</span>
+    <span class="pill">Collection</span>
+    <span class="pill">AI Attack Adaptation</span>
+    <span class="pill">Command and Control</span>
+    <span class="pill">Exfiltration</span>
+    <span class="pill">Impact</span>
+    <p style="margin:6px 0 0;color:var(--muted)">Two tactics are specific to AI: AI Model Access, how the adversary reaches the model, and AI Attack Adaptation, preparing the attack, such as crafting and testing prompts.</p>
+  </section>
+
+  <!-- ATLAS techniques -->
+  <section>
+    <h2>Selected ATLAS techniques</h2>
+    <table>
+      <tr><th>ID</th><th>Technique</th></tr>
+      <tr><td class="id">AML.T0051</td><td><b>LLM Prompt Injection.</b> Crafted text makes the model ignore or override its instructions. Sub-technique .000 is direct, .001 is indirect.</td></tr>
+      <tr><td class="id">AML.T0054</td><td><b>LLM Jailbreak.</b> Prompts that bypass the model's safety restrictions.</td></tr>
+      <tr><td class="id">AML.T0053</td><td><b>AI Agent Tool Invocation.</b> The adversary gets an agent to call its tools on the adversary's behalf.</td></tr>
+      <tr><td class="id">AML.T0086</td><td><b>Exfiltration via AI Agent Tool Invocation.</b> Data leaves through an agent's tools as part of an action that looks legitimate.</td></tr>
+      <tr><td class="id">AML.T0057</td><td><b>LLM Data Leakage.</b> The model reveals sensitive data it was trained on or given.</td></tr>
+      <tr><td class="id">AML.T0024</td><td><b>Exfiltration via AI Inference API.</b> Data extracted by querying the model's interface.</td></tr>
+      <tr><td class="id">AML.T0012</td><td><b>Valid Accounts.</b> Use of legitimate credentials to gain access.</td></tr>
+      <tr><td class="id">AML.T0010</td><td><b>AI Supply Chain Compromise.</b> Compromise of models, data, or software the AI system depends on.</td></tr>
+      <tr><td class="id">AML.T0020</td><td><b>Poison Training Data.</b> Manipulating training data to change model behavior.</td></tr>
+      <tr><td class="id">AML.T0043</td><td><b>Craft Adversarial Data.</b> Inputs designed to cause a model to err.</td></tr>
+    </table>
+  </section>
+
+  <!-- ATLAS mitigations -->
+  <section>
+    <h2>Selected ATLAS mitigations</h2>
+    <table>
+      <tr><th>ID</th><th>Mitigation</th></tr>
+      <tr><td class="id">AML.M0005</td><td><b>Control Access to AI Models and Data at Rest.</b> Restrict who can reach models and their data.</td></tr>
+      <tr><td class="id">AML.M0013</td><td><b>Code Signing.</b> Verify the integrity of software and models before use.</td></tr>
+      <tr><td class="id">AML.M0015</td><td><b>Adversarial Input Detection.</b> Detect and block inputs crafted to attack the model.</td></tr>
+      <tr><td class="id">AML.M0020</td><td><b>Generative AI Guardrails.</b> Filters between the model and the user or tools that check inputs and outputs.</td></tr>
+      <tr><td class="id">AML.M0022</td><td><b>Generative AI Model Alignment.</b> Training the model to follow intended behavior and refuse unsafe requests.</td></tr>
+      <tr><td class="id">AML.M0024</td><td><b>AI Telemetry Logging.</b> Record model inputs, outputs, and agent actions for monitoring and investigation.</td></tr>
+      <tr><td class="id">AML.M0027</td><td><b>Single-User AI Agent Permissions Configuration.</b> The agent acts only with the permissions of the user it serves.</td></tr>
+      <tr><td class="id">AML.M0028</td><td><b>AI Agent Tools Permissions Configuration.</b> Limit which tools an agent has and what each tool is allowed to reach.</td></tr>
+      <tr><td class="id">AML.M0029</td><td><b>Human In-the-Loop for AI Agent Actions.</b> A person reviews and approves selected agent actions before they run.</td></tr>
+      <tr><td class="id">AML.M0030</td><td><b>Restrict AI Agent Tool Invocation on Untrusted Data.</b> Limit which tools may run while untrusted content is in the agent's context.</td></tr>
+      <tr><td class="id">AML.M0032</td><td><b>Segmentation.</b> Separate agents, sessions, or data so that a compromise in one does not reach the others.</td></tr>
+    </table>
+    <div class="note">Preventive controls stop or narrow an attack path. Detective controls reveal that an attack is happening or has happened.</div>
+  </section>
+
+  <!-- Solove -->
+  <section class="wide">
+    <h2>Solove's Taxonomy of Privacy, 2006: 4 groups, 16 problems</h2>
+    <div class="cols4">
+      <div class="box">
+        <h3>1. Collection</h3>
+        <ul>
+          <li><b>Surveillance:</b> watching, listening to, or recording activities.</li>
+          <li><b>Interrogation:</b> pressuring someone to reveal information.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>2. Processing</h3>
+        <ul>
+          <li><b>Aggregation:</b> combining records into a more revealing whole.</li>
+          <li><b>Identification:</b> connecting information to a particular person.</li>
+          <li><b>Insecurity:</b> inadequate protection or handling creates vulnerability.</li>
+          <li><b>Secondary use:</b> repurposing information without the subject's consent.</li>
+          <li><b>Exclusion:</b> denying people knowledge of, access to, or participation in their records.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>3. Dissemination</h3>
+        <ul>
+          <li><b>Breach of confidentiality:</b> violating a relationship of trust.</li>
+          <li><b>Disclosure:</b> revealing true personal information beyond appropriate boundaries.</li>
+          <li><b>Exposure:</b> revealing deeply personal vulnerability that undermines dignity.</li>
+          <li><b>Increased accessibility:</b> making existing information much easier to obtain.</li>
+          <li><b>Blackmail:</b> threatening disclosure to control someone.</li>
+          <li><b>Appropriation:</b> using someone's identity for another's purposes.</li>
+          <li><b>Distortion:</b> spreading false or misleading information about someone.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>4. Invasion</h3>
+        <ul>
+          <li><b>Intrusion:</b> unwanted incursions that disturb solitude, personal space, or daily activities.</li>
+          <li><b>Decisional interference:</b> interference with decisions about private affairs.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">The categories can overlap. One data action may fit more than one problem. Explain why your choice fits the facts.</div>
+  </section>
+
+</div>
+
+<footer>Sources: OWASP Top 10 for LLM Applications 2025; OWASP Top 10 for Agentic Applications 2026; MITRE ATLAS release 2026.09; D. J. Solove, A Taxonomy of Privacy, 2006; S. Willison, The lethal trifecta for AI agents, 2025.</footer>
+
+</body>
+</html>
+
